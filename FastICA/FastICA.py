@@ -33,9 +33,17 @@ def kalman_filter(X):
     return sigma_hat, residuals
 
 
+def quasi_whitening(X_centred, sigma_hat):
+    n, T = X_centred.shape
+    sigma_x = (1/T) * X_centred @ X_centred.T
+    E, d = np.linalg.eigh(sigma_x)
+    E = E + 1e-10 # avoid blow up for small eigenvalues
+    D_neg_half = np.diag(1.0 / np.sqrt(d))
+    W_white = E @ D_neg_half @ E.T
+    X_tilde = W_white @ X_centred
+    sigma_tilde = W_white @ sigma_hat @ W_white.T
 
-def quasi_whitening():
-    pass
+    return X_tilde, sigma_tilde, W_white
 
 def nonlinearities():
     pass
